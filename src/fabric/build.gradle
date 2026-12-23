@@ -1,0 +1,119 @@
+plugins {
+    id 'java-library'
+    //#if <=1.21.1
+    id 'net.fabricmc.fabric-loom-remap' version '1.18.3'
+    //#elif <=26.3
+    id 'net.fabricmc.fabric-loom' version '1.17.20'
+    //#else
+    id 'net.fabricmc.fabric-loom' version '1.19.7' // 1.17 cannot read 26.4's "3.4.3-mojang" LWJGL version; 1.19 needs Gradle 9.8
+    //#endif
+}
+
+base {
+    archivesName = "${mod_id}-fabric-${minecraft_version}"
+}
+
+//#if 1.20.1
+def javaVersion = 17
+//#elif 1.21.1
+def javaVersion = 21
+//#else
+def javaVersion = 25
+//#endif
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
+}
+
+// The shared code (plain Minecraft code) is compiled into this jar together with the Fabric glue in this module.
+sourceSets.main.java.srcDir '../common/src/main/java'
+sourceSets.main.resources.srcDir '../common/src/main/resources'
+
+//#if <=1.21.1
+loom {
+    runs {
+        client {
+            client()
+            ideConfigGenerated true
+        }
+        server {
+            server()
+            ideConfigGenerated true
+        }
+    }
+}
+//#endif
+
+dependencies {
+    //#if <=1.21.1
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    //#else
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    //#endif
+}
+
+// src/main/java/com/terraformersmc holds the two Mod Menu interfaces ModMenuEntry implements. Mod Menu brings the real
+// ones, so they stay out of the jar.
+tasks.named('jar') {
+    exclude 'com/terraformersmc/**'
+}
+
+// Test driver (src/smoketest): its own jar for Prism test runs, never part of the published mod jar.
+sourceSets {
+    smoketest {
+        java.srcDir '../common/src/smoketest/java'
+        resources.srcDir '../common/src/smoketest/resources'
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+//#if <=1.21.1
+def smoketestJar = tasks.register('smoketestJar', Jar) {
+    from sourceSets.smoketest.output
+    archiveBaseName = "${mod_id}-smoketest-fabric-${minecraft_version}"
+    archiveVersion = mod_version
+    archiveClassifier = 'dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('remapSmoketestJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn smoketestJar
+    inputFile = smoketestJar.flatMap { it.archiveFile }
+    archiveBaseName = "${mod_id}-smoketest-fabric-${minecraft_version}"
+    archiveVersion = mod_version
+    archiveClassifier = ''
+}
+//#else
+tasks.register('smoketestJar', Jar) {
+    from sourceSets.smoketest.output
+    archiveBaseName = "${mod_id}-smoketest-fabric-${minecraft_version}"
+    archiveVersion = mod_version
+}
+//#endif
+
+processResources {
+    var props = [
+            mod_id               : mod_id,
+            mod_name             : mod_name,
+            mod_license          : mod_license,
+            mod_version          : mod_version,
+            mod_authors          : mod_authors,
+            minecraft_version    : minecraft_version,
+            fabric_loader_version: findProperty('fabric_loader_min') ?: fabric_loader_version,
+            java_version         : javaVersion,
+    ]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}

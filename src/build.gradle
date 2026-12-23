@@ -1,0 +1,9 @@
+//#if 1.20.1
+// Nothing is built here; see forge/build.gradle and fabric/build.gradle.
+//#else
+// Nothing is built here; see neoforge/build.gradle and fabric/build.gradle.
+//#endif
+allprojects {
+    group = mod_group_id
+    version = mod_version
+}

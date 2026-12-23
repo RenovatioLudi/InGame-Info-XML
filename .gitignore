@@ -1,0 +1,7 @@
+# Generated trees, build output and dev jars stay out.
+Versions/
+dist/
+state/
+**/__pycache__/
+**/build/
+**/.gradle/
