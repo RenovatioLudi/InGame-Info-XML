@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- From the GT New Horizons pack's InGameInfoXML config (CC BY-NC-SA 4.0), with its modded items and biomes
+<!-- From the GT New Horizons pack's InGameInfoXML config (CC BY-NC-SA 4.0,
+     https://creativecommons.org/licenses/by-nc-sa/4.0/), with its modded items and biomes
      replaced by vanilla ones and the lines for mods that are not ported taken out. -->
 <config>
     <lines at="topleft">
