@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <lines at="topleft">
+    <line><str>seed {seed}</str></line>
+    <line><str>user {username}</str></line>
+    <line><str>pack {resourcepack}</str></line>
+    <line><str>blind {potionduration0}</str></line>
+    <line><str>rain in {nextrain}</str></line>
+  </lines>
+</config>

@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "gtnhqol.ingameinfo.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "FoodDataAccessor"
+  ],
+  "client": [
+    "BiomeAccessor",
+    "DebugScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

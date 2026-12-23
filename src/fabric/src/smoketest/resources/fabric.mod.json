@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ingameinfoxml_smoketest",
+  "version": "0",
+  "name": "InGame Info XML smoke test driver (dev only)",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["gtnhqol.ingameinfo.smoketest.IgiSmokeFabric"]
+  },
+  "depends": {
+    "ingameinfoxml": "*",
+    "fabric-api": "*"
+  }
+}
