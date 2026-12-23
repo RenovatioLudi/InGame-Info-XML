@@ -117,3 +117,8 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = javaVersion
 }
+
+// The licences travel with the jar. Versions/<mc> is two folders under the mod's own.
+tasks.named('jar') {
+    from(rootProject.file('../../LICENSE'))
+}
