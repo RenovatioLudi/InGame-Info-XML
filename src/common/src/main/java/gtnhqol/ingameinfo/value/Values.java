@@ -6,6 +6,7 @@ import gtnhqol.ingameinfo.InGameInfoXML;
 import gtnhqol.ingameinfo.hud.Hud;
 import gtnhqol.ingameinfo.hud.Icon;
 import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -521,14 +522,16 @@ public final class Values {
             String name = getValue(0);
             if (ticks == 0) {
                 if (cache.size() > 16) cache.clear();
-                Path file = Hud.directory().resolve(name);
-                if (Files.isRegularFile(file)) cache.put(name, firstLine(file));
+                Path file = Hud.file(name);
+                if (file != null && Files.isRegularFile(file)) cache.put(name, firstLine(file));
             }
             return cache.getOrDefault(name, "");
         }
 
         private static String firstLine(Path file) {
-            try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            // Not Files.newBufferedReader: it throws on a byte that is not UTF-8, where 1.7.10 showed the line
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8))) {
                 String line = reader.readLine();
                 if (line == null) return "";
                 return line.startsWith("﻿") ? line.substring(1) : line;

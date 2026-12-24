@@ -1,6 +1,7 @@
 package gtnhqol.ingameinfo.forge;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import gtnhqol.ingameinfo.Compat;
 import gtnhqol.ingameinfo.Config;
 import gtnhqol.ingameinfo.IgiCommand;
 import gtnhqol.ingameinfo.InGameInfoXML;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -128,13 +130,17 @@ public final class ForgeEntry {
                 context.setPacketHandled(true);
             });
 
+            // A proxy moves the player to another server without the world ever going: forget what the last one sent.
+            MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> Tag.leftWorld());
             MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
                 if (event.phase == TickEvent.Phase.END) InGameInfoXML.onClientTick(Minecraft.getInstance());
             });
             // Forge draws the F3 text itself, not through DebugScreenOverlay.render.
             MinecraftForge.EVENT_BUS.addListener((RenderGuiOverlayEvent.Pre event) -> {
                 if (event.getOverlay().id().equals(VanillaGuiOverlay.DEBUG_TEXT.id())
-                        && Config.SHOW_HUD.getBoolean() && Config.REPLACE_DEBUG.getBoolean()) {
+                        && Config.SHOW_HUD.getBoolean() && Config.REPLACE_DEBUG.getBoolean()
+                        // Forge draws here with F3 closed too: the demo's timer and other mods' lines
+                        && Compat.debugOpen(Minecraft.getInstance())) {
                     event.setCanceled(true);
                 }
             });

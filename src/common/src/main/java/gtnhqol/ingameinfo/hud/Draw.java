@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import org.lwjgl.opengl.GL11;
 //#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -16,6 +17,17 @@ public final class Draw {
 
     private Draw() {
     }
+
+    //#if <=1.21.1
+    /**
+     * Items are drawn with depth, lifted toward the viewer, and the chat box drawn after the HUD is tested against
+     * that depth: forget it, so the chat covers the HUD as 1.7.10's does.
+     */
+    static void forgetDepth(GuiGraphics graphics) {
+        graphics.flush();
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+    }
+    //#endif
 
     //#if <=1.21.1
     @Nullable

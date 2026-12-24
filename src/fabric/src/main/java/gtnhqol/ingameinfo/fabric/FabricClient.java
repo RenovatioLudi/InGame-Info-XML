@@ -9,6 +9,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//#if <=1.20.1
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+//#endif
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 //#if <=1.21.1
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -48,6 +51,8 @@ public final class FabricClient implements ClientModInitializer {
                 dispatcher.register(IgiCommand.tree(FabricClientCommandSource::sendFeedback)));
 
         //#if <=1.20.1
+        // A proxy moves the player to another server without the world ever going: forget what the last one sent.
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> Tag.leftWorld());
         ClientPlayNetworking.registerGlobalReceiver(Packets.SEED, (client, handler, buf, sender) -> {
             long seed = Packets.Seed.read(buf).seed();
             client.execute(() -> Tag.receiveSeed(seed));

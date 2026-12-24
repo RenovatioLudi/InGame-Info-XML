@@ -7,6 +7,7 @@ import gtnhqol.ingameinfo.Alignment;
 import gtnhqol.ingameinfo.InGameInfoXML;
 import gtnhqol.ingameinfo.value.Value;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -111,7 +112,7 @@ public final class TemplatePrinter {
             } else {
                 String raw = value.getRawValue(false);
                 if (raw.matches("^-?\\d+$")) {
-                    object.addProperty(value.getType(), Integer.valueOf(raw));
+                    object.addProperty(value.getType(), new BigInteger(raw));
                 } else if (raw.matches("^-?\\d+(\\.\\d+)?$")) {
                     object.addProperty(value.getType(), Double.valueOf(raw));
                 } else {

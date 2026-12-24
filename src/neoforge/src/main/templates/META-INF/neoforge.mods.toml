@@ -33,3 +33,8 @@ A text HUD built from a template file, ported from GT New Horizons' InGame Info 
 
 [[mixins]]
 config="ingameinfoxml.mixins.json"
+#?if >=26.4
+
+[[mixins]]
+config="ingameinfoxml.neoforge.mixins.json"
+#?endif
