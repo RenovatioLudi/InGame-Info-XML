@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The options, kept in a file written the way Forge 1.7.10 wrote {@code InGameInfoXML.cfg}. Each option has the mod's
@@ -120,6 +121,18 @@ public final class Config {
     private static String keyName = FILENAME.value;
 
     private Config() {
+    }
+
+    /** A file of the mod's own beside the options file; null before the options are read. */
+    @Nullable
+    public static Path besideOptions(String name) {
+        return file == null ? null : file.resolveSibling(name);
+    }
+
+    /** Whether the top-left offsets are still the ones a new file starts with, so the player has not placed them. */
+    public static boolean topLeftUntouched() {
+        Option option = options("alignment").get(Alignment.TOPLEFT.ordinal());
+        return option.value.equals(option.packValue);
     }
 
     private static Option general(String name, Type type, String modDefault, String pack, String comment, int min,

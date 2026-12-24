@@ -33,6 +33,12 @@ as they were.
   The numeric id tags give the current registry's numbers.
 - The font is each version's own. A few punctuation marks differ in width from 1.7.10's.
 - Screen backgrounds and buttons use each version's own art.
+- With Xaero's Minimap installed, InGame Info moves the map to the top right the first time, where GTNH has its map. It
+  does this only if the map and the top-left text are still where they started and the template is one that comes with
+  the mod, and never a second time.
+- If you put the map back in the top-left corner, the top-left text starts to the right of it, level with the top of the
+  map, or at GTNH's height while a boss bar is up. Once you edit the template or change the top-left offsets, the text
+  stays where you put it.
 
 ## Building
 `tools/build.sh all` builds every version, and `tools/build.sh 26.2` builds one. The jars to test land in `dist/dev/`.
