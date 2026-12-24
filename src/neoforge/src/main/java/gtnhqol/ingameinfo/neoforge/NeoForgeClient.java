@@ -20,10 +20,14 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+//#if <=26.3
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+//#endif
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+//#if <=26.3
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+//#endif
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -59,7 +63,7 @@ public final class NeoForgeClient {
         });
         //#endif
 
-        // Under the chat and the player list, as GTNH draws it.
+        // Under the chat and the player list, as GTNH draws it. From 26.4, mixin/ChatMixin does this.
         //#if 1.21.1
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.CHAT,
                 ResourceLocation.fromNamespaceAndPath(InGameInfoXML.MODID, "hud"),
@@ -68,9 +72,6 @@ public final class NeoForgeClient {
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.CHAT,
                 Identifier.fromNamespaceAndPath(InGameInfoXML.MODID, "hud"),
                 (graphics, delta) -> Hud.render(graphics)));
-        //#else
-        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.CHAT,
-                Identifier.fromNamespaceAndPath(InGameInfoXML.MODID, "hud"), graphics -> Hud.render(graphics)));
         //#endif
 
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) ->

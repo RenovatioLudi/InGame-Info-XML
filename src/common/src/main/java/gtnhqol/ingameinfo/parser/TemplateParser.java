@@ -39,7 +39,8 @@ public final class TemplateParser {
                 case ".txt" -> new Text().parse(new String(in.readAllBytes(), StandardCharsets.UTF_8), format);
                 default -> xml(in, format);
             };
-        } catch (Exception e) {
+        } catch (Exception | StackOverflowError e) {
+            // the .txt patterns, 1.7.10's, run out of stack on thousands of characters in a row
             InGameInfoXML.LOGGER.error("Could not read the {} template", extension, e);
             return false;
         }

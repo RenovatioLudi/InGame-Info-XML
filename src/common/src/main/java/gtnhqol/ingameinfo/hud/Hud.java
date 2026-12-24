@@ -13,9 +13,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -43,6 +48,8 @@ public final class Hud {
             "InGameInfo_ja_JP.xml", "InGameInfo_ko_KR.xml", "InGameInfo_pl_PL.xml", "InGameInfo_pt_BR.xml",
             "InGameInfo_ru_RU.xml", "InGameInfo_tr_TR.xml", "InGameInfo_zh_CN.xml"};
     private static final String BUILT_IN = "/assets/ingameinfoxml/templates/";
+    /** SHA-256 of layout() of InGameInfo_zh_CN.xml as 0.1.0 and 0.1.1 shipped it, naming biomes by 1.7.10's numbers. */
+    private static final String OLD_ZH_CN = "af180ebdf31a1fe6b91d9c528849812cb7a5e73ea699a3c9ba471b8e87b637cd";
 
     private static Path directory;
     @Nullable
@@ -63,7 +70,10 @@ public final class Hud {
     /** Sets the template folder and, on the first run, puts the pack's templates in it. */
     public static void init(Path folder) {
         directory = folder;
-        if (Files.exists(folder)) return;
+        if (Files.exists(folder)) {
+            updateOldTemplate(folder.resolve("InGameInfo_zh_CN.xml"));
+            return;
+        }
         try {
             Files.createDirectories(folder);
             for (String name : TEMPLATES) {
@@ -73,6 +83,20 @@ public final class Hud {
             }
         } catch (IOException e) {
             InGameInfoXML.LOGGER.error("Could not write the templates to {}", folder, e);
+        }
+    }
+
+    /** Replaces a template an earlier version of the mod wrote, unless someone has changed it since. */
+    private static void updateOldTemplate(Path file) {
+        if (!Files.isRegularFile(file)) return;
+        try (InputStream in = Hud.class.getResourceAsStream(BUILT_IN + file.getFileName())) {
+            byte[] hash = MessageDigest.getInstance("SHA-256")
+                    .digest(layout(Config.read(file)).getBytes(StandardCharsets.UTF_8));
+            if (in != null && HexFormat.of().formatHex(hash).equals(OLD_ZH_CN)) {
+                Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException | NoSuchAlgorithmException e) {
+            InGameInfoXML.LOGGER.error("Could not update {}", file, e);
         }
     }
 
@@ -87,18 +111,31 @@ public final class Hud {
         return parts[0] + "_" + language + (parts.length > 1 ? "." + parts[1] : "");
     }
 
+    /**
+     * The path of that name in the template folder, or null where it cannot name a file: Windows allows no
+     * {@code ? * : " < > |} and no trailing space, and a typed name may have them.
+     */
+    @Nullable
+    public static Path file(String name) {
+        try {
+            return directory.resolve(name);
+        } catch (InvalidPathException e) {
+            return null;
+        }
+    }
+
     /** The file of that name in the folder, or null. Case matters where the file system says so, as in 1.7.10. */
     @Nullable
     private static Path find(String name) {
-        Path file = directory.resolve(name);
-        return Files.isRegularFile(file) ? file : null;
+        Path file = file(name);
+        return file != null && Files.isRegularFile(file) ? file : null;
     }
 
     /** The language's file. Case is ignored: modern language codes are lower case and the pack's file names are not. */
     @Nullable
     private static Path findLocale(String name) {
-        Path direct = directory.resolve(name);
-        if (Files.isRegularFile(direct)) return direct;
+        Path direct = find(name);
+        if (direct != null) return direct;
         if (name.indexOf('/') >= 0 || name.indexOf('\\') >= 0) return null;
         try (Stream<Path> files = Files.list(directory)) {
             return files.filter(p -> p.getFileName().toString().equalsIgnoreCase(name) && Files.isRegularFile(p))
@@ -176,7 +213,7 @@ public final class Hud {
             if (!shipped.equalsIgnoreCase(name)) continue;
             try (InputStream in = Hud.class.getResourceAsStream(BUILT_IN + shipped)) {
                 return in != null && layout(new String(in.readAllBytes(), StandardCharsets.UTF_8))
-                        .equals(layout(Files.readString(templateFile, StandardCharsets.UTF_8)));
+                        .equals(layout(Config.read(templateFile)));
             } catch (IOException e) {
                 return false;
             }
@@ -239,7 +276,8 @@ public final class Hud {
 
     /** {@code /igi save}: writes the loaded template in the format the name asks for. */
     public static boolean save(String filename) {
-        return TemplatePrinter.print(directory.resolve(filename), filename, FORMAT);
+        Path file = file(filename);
+        return file != null && TemplatePrinter.print(file, filename, FORMAT);
     }
 
     /** Chooses the file for the language and reads it; on the first tick and after every resource reload. */
@@ -323,12 +361,19 @@ public final class Hud {
         if (!shows(mc)) return;
         float scale = Config.hudScale();
         HudText.startFrame();
+        boolean items = false;
         for (Alignment alignment : Alignment.values()) {
             for (Line line : LINES.getOrDefault(alignment, List.of())) {
                 if (line.active) HudText.draw(graphics, line.text, line.x, line.y, scale);
-                for (Icon icon : line.shown) Draw.icon(graphics, icon, line.x + icon.x, line.y, scale);
+                for (Icon icon : line.shown) {
+                    Draw.icon(graphics, icon, line.x + icon.x, line.y, scale);
+                    items |= icon instanceof Icon.Item;
+                }
             }
         }
+        //#if <=1.21.1
+        if (items) Draw.forgetDepth(graphics);
+        //#endif
     }
 
     /** Forgets everything about the world that was left. */

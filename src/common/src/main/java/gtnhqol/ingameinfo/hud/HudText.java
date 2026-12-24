@@ -160,6 +160,9 @@ final class HudText {
         return widths != null && widths.game() == mc.font.width(text) ? widths : null;
     }
 
+    /** The widest line we make a picture of, in screen pixels: graphics cards take textures this wide or wider. */
+    private static final int MAX_WIDTH = 8192;
+
     /** Draws the line with its shadow at {@code x, y} in HUD units, the HUD being {@code scale} of the screen's size. */
     //#if <=1.21.1
     static void draw(GuiGraphics graphics, String text, int x, int y, float scale) {
@@ -179,11 +182,13 @@ final class HudText {
         boolean turned = matrix.m01() != 0 || matrix.m10() != 0;
         Minecraft mc = Minecraft.getInstance();
         double guiScale = mc.getWindow().getGuiScale();
-        if (turned || sx <= 0 || Math.abs(sx - sy) > 1.0E-4 || widths(mc, text) == null) {
+        double pixels = sx * scale * guiScale;
+        TextRaster.Widths widths = turned || sx <= 0 || Math.abs(sx - sy) > 1.0E-4 ? null : widths(mc, text);
+        // A picture wider than the graphics card's textures would crash the game; its font draws a line of any length.
+        if (widths == null || (widths.layout() + 8) * pixels > MAX_WIDTH) {
             Draw.vanillaText(graphics, text, x, y, scale);
             return;
         }
-        double pixels = sx * scale * guiScale;
         double originX = (tx + sx * scale * x) * guiScale;
         double originY = (ty + sy * scale * y) * guiScale;
         double pixelX = Math.floor(originX + 1.0E-3);

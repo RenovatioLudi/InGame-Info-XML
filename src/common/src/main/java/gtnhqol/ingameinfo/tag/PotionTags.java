@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -77,11 +78,16 @@ final class PotionTags {
         return String.format(Locale.ENGLISH, "%d:%02d", seconds / 60, seconds % 60);
     }
 
+    /** 1.7.10 has no picture for these, so GTNH draws nothing for them (tag/TagPlayerPotion.java:163). */
+    private static final Set<String> NO_ICON =
+            Set.of("minecraft:instant_health", "minecraft:instant_damage", "minecraft:saturation");
+
     /** The effect's own 18x18 picture, drawn at 9x9 or 18x18. */
     private static String icon(Line line, String name, int index, boolean large) {
         MobEffectInstance effect = effect(index);
         if (effect == null) return "";
         String id = String.valueOf(BuiltInRegistries.MOB_EFFECT.getKey(type(effect)));
+        if (NO_ICON.contains(id)) return "";
         Icon icon = line.icon(name);
         if (!(icon instanceof Icon.Texture)) {
             icon = new Icon.Texture();

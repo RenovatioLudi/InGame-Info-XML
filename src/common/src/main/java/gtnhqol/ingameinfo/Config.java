@@ -162,13 +162,21 @@ public final class Config {
         return file == null ? InGameInfoXML.MODID + ".cfg" : file.getFileName().toString();
     }
 
+    /**
+     * A file's text, with U+FFFD for what is not UTF-8, as Forge 1.7.10 reads it: one letter saved in another
+     * encoding must not lose every setting.
+     */
+    public static String read(Path path) throws IOException {
+        return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+    }
+
     public static void load() {
         if (file == null) return;
         if (Files.exists(file)) {
             try {
                 String category = "";
-                for (String raw : Files.readAllLines(file, StandardCharsets.UTF_8)) {
-                    String line = raw.trim();
+                for (String raw : (Iterable<String>) read(file).lines()::iterator) {
+                    String line = raw.replace("\uFEFF", "").trim();
                     if (line.startsWith("#") || line.isEmpty()) continue;
                     if (line.endsWith("{")) {
                         category = line.substring(0, line.length() - 1).trim();
@@ -224,7 +232,7 @@ public final class Config {
         try {
             Files.createDirectories(file.getParent());
             String text = out.toString();
-            if (!Files.exists(file) || !Files.readString(file, StandardCharsets.UTF_8).equals(text)) {
+            if (!Files.exists(file) || !read(file).equals(text)) {
                 Files.writeString(file, text, StandardCharsets.UTF_8);
             }
         } catch (IOException e) {

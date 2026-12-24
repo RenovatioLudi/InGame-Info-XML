@@ -16,7 +16,7 @@ icons. On first start the folder gets the GTNH pack's templates, adapted to mode
   list; on Fabric that needs Mod Menu).
 
 The mod works when only the client has it. On a server, the `{seed}`, `{nextrain}`, `{exhaustion}` and `{slimes}` tags
-also need the server to have it. Without it the first three read 0, `?` and 0, and `{slimes}` is true only in swamps.
+also need the server to have it. Without it the first three read 0, `?` and 0.00, and `{slimes}` is true only in swamps.
 
 ## Coming from 1.7.10
 Copy `config/InGameInfoXML.cfg` and the `config/InGameInfoXML/` folder into the new instance's `config/` before the
@@ -26,6 +26,8 @@ as they were.
 - Old item names with damage values, such as `minecraft:skull` with 4, become the items they turned into.
 - The modded icons in GTNH's own templates become the vanilla ones the templates shipped here use.
 - Some biomes have new names since 1.7.10, so a condition that compares `{biome}` with an old name needs the new one.
+- GTNH's Chinese template picks biome names by 1.7.10's biome numbers, so its biome line is wrong here. Put the mod's
+  own `InGameInfo_zh_CN.xml` (in the jar under `assets/ingameinfoxml/templates/`) over your copy.
 
 ## Differences from GTNH
 - There are no tags for Thaumcraft, Blood Magic, Simply Jetpacks, TerraFirmaCraft or GregTech.
