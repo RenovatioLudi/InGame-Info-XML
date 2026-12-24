@@ -3,6 +3,7 @@ package gtnhqol.ingameinfo;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import gtnhqol.ingameinfo.mixin.BiomeAccessor;
+import gtnhqol.ingameinfo.mixin.BossHealthOverlayAccessor;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -101,6 +102,16 @@ public final class Compat {
         //#else
         return mc.gui.hud.isHidden();
         //#endif
+    }
+
+    /** Whether a boss bar is up. */
+    public static boolean bossBar(Minecraft mc) {
+        //#if <=26.1.2
+        Object overlay = mc.gui.getBossOverlay();
+        //#else
+        Object overlay = mc.gui.hud.getBossOverlay();
+        //#endif
+        return !((BossHealthOverlayAccessor) overlay).ingameinfoxml$events().isEmpty();
     }
 
     @Nullable

@@ -8,7 +8,8 @@
     "FoodDataAccessor"
   ],
   "client": [
-    "BiomeAccessor"
+    "BiomeAccessor",
+    "BossHealthOverlayAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

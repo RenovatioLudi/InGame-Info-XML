@@ -11,6 +11,7 @@ import gtnhqol.ingameinfo.value.Value;
 import gtnhqol.ingameinfo.value.Values;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -51,6 +52,8 @@ public final class Hud {
     private static String extension = ".xml";
     private static boolean started;
     private static boolean needsRefresh;
+    private static boolean shippedTemplate;
+    private static boolean minimapChecked;
     private static final Map<Alignment, List<List<Value>>> FORMAT = new EnumMap<>(Alignment.class);
     private static final Map<Alignment, List<Line>> LINES = new EnumMap<>(Alignment.class);
 
@@ -147,6 +150,7 @@ public final class Hud {
     public static boolean reload() {
         needsRefresh = true;
         FORMAT.clear();
+        shippedTemplate = isShippedTemplate();
         try (InputStream in = open()) {
             if (in != null && TemplateParser.parse(in, extension, FORMAT)) return true;
         } catch (IOException e) {
@@ -161,6 +165,76 @@ public final class Hud {
         if (templateFile != null && Files.isRegularFile(templateFile)) return Files.newInputStream(templateFile);
         // InGame Info XML's own default, not the pack's template.
         return Hud.class.getResourceAsStream("/assets/ingameinfoxml/InGameInfo.xml");
+    }
+
+    /** Whether the template about to be read is one the mod came with, comments and line ends aside. */
+    private static boolean isShippedTemplate() {
+        if (templateFile == null || !Files.isRegularFile(templateFile)) return true;
+        // Where the file system ignores case, the file is named here as the game spells its language.
+        String name = templateFile.getFileName().toString();
+        for (String shipped : TEMPLATES) {
+            if (!shipped.equalsIgnoreCase(name)) continue;
+            try (InputStream in = Hud.class.getResourceAsStream(BUILT_IN + shipped)) {
+                return in != null && layout(new String(in.readAllBytes(), StandardCharsets.UTF_8))
+                        .equals(layout(Files.readString(templateFile, StandardCharsets.UTF_8)));
+            } catch (IOException e) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static String layout(String xml) {
+        return xml.replaceAll("(?s)<!--.*?-->", "").replace("\r", "");
+    }
+
+    /**
+     * Once per install: puts Xaero's Minimap in the top-right corner, where GT New Horizons has its map, if the map and
+     * the top-left text are both still where they started. A file records that this was looked at, so a player who
+     * moves the map back is left alone.
+     */
+    private static void moveMinimapOnce() {
+        if (minimapChecked || !XaeroMinimap.installed()) return;
+        Path marker = Config.besideOptions(InGameInfoXML.MODID + "-xaero.txt");
+        if (marker == null) return;
+        if (Files.exists(marker)) {
+            minimapChecked = true;
+            return;
+        }
+        Boolean untouched = XaeroMinimap.whereXaeroPutIt();
+        if (untouched == null) return;
+        minimapChecked = true;
+        try {
+            Files.writeString(marker, "InGame Info XML has looked at where Xaero's Minimap is and will not move it again.\n",
+                    StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            InGameInfoXML.LOGGER.error("Could not write {}; leaving Xaero's Minimap where it is", marker, e);
+            return;
+        }
+        if (untouched && shippedTemplate && Config.topLeftUntouched()) XaeroMinimap.moveToTopRight();
+    }
+
+    /**
+     * Moves the top-left block right of a minimap in that corner, and up level with it unless a boss bar needs
+     * the top of the screen. GT New Horizons had no map there, so this is only for a shipped template at the shipped
+     * offsets: a layout the player has set up stays where they put it.
+     */
+    private static void avoidMinimap(Minecraft mc, List<Line> lines) {
+        if (!shippedTemplate || !Config.topLeftUntouched()) return;
+        XaeroMinimap.Bounds map = XaeroMinimap.bounds(mc);
+        if (map == null) return;
+        float scale = Config.hudScale();
+        int top = Alignment.TOPLEFT.getY(0, 0);
+        boolean inTheCorner = map.left() / scale < 100
+                && map.top() / scale < Alignment.TOPLEFT.getY(0, lines.size() * 10)
+                && map.bottom() / scale > top;
+        if (!inTheCorner) return;
+        int right = (int) Math.ceil(map.right() / scale);
+        int up = Compat.bossBar(mc) ? 0 : Math.min(0, (int) (map.mapTop() / scale) - top);
+        for (Line line : lines) {
+            line.x += right;
+            line.y += up;
+        }
     }
 
     /** {@code /igi save}: writes the loaded template in the format the name asks for. */
@@ -214,6 +288,8 @@ public final class Hud {
                 if (line.active) active++;
             }
         }
+        moveMinimapOnce();
+        avoidMinimap(mc, LINES.getOrDefault(Alignment.TOPLEFT, List.of()));
         Values.FileValue.tick();
     }
 
