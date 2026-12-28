@@ -1,5 +1,7 @@
 # InGame Info XML
 
+[![CurseForge downloads](https://cf.way2muchnoise.eu/1896245.svg)](https://www.curseforge.com/minecraft/mc-mods/ingame-info-xml-modern)
+
 A port of GT New Horizons' InGame Info XML (tag `2.9.8`), a text HUD built from a template file, for Minecraft 1.20.1
 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3 and 26.4 (NeoForge, Fabric). Not affiliated with the GTNH team.
 
