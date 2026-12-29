@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4
+- Added the `{biomeprecipitation}` tag from GTNH 2.9.3. The English, Japanese and Chinese templates use it, so the
+  weather line now says there is no precipitation in the Nether and in other mods' dry biomes. Templates you haven't
+  changed are updated on the next start.
+- As in GTNH, a template put in `config/` itself under the name set in the options moves into the template folder at
+  start, over the one there.
+- As in GTNH, `{mouseoveruniquename}` is empty while you look at a player or at the Ender Dragon.
+
 ## 0.1.3
 - The scoreboard, the action bar and titles now draw over the text where they meet it, as GTNH draws its scoreboard
   and action bar.

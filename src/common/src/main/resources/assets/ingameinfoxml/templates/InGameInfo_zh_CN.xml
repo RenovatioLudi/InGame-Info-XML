@@ -781,56 +781,10 @@
                 </if>
             </if>
             <if>
-                <or>
-                    <equal>
-                        <var>biome</var>
-                        <str>Desert</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>Savanna</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>Savanna Plateau</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>Windswept Savanna</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>Badlands</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>Eroded Badlands</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>Wooded Badlands</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>The End</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>Small End Islands</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>End Midlands</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>End Highlands</str>
-                    </equal>
-                    <equal>
-                        <var>biome</var>
-                        <str>End Barrens</str>
-                    </equal>
-                </or>
+                <equal>
+                    <var>biomeprecipitation</var>
+                    <str>false</str>
+                </equal>
                 <concat>
                     <icon>
                         <str>textures/item/feather.png</str>
@@ -859,58 +813,10 @@
                             <var>thundering</var>
                             <str>false</str>
                         </equal>
-                        <not>
-                            <or>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Desert</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Savanna</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Savanna Plateau</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Windswept Savanna</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Badlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Eroded Badlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Wooded Badlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>The End</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Small End Islands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>End Midlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>End Highlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>End Barrens</str>
-                                </equal>
-                            </or>
-                        </not>
+                        <equal>
+                            <var>biomeprecipitation</var>
+                            <str>true</str>
+                        </equal>
                     </and>
                     <concat>
                         <icon>
@@ -939,58 +845,10 @@
                             <var>thundering</var>
                             <str>false</str>
                         </equal>
-                        <not>
-                            <or>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Desert</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Savanna</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Savanna Plateau</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Windswept Savanna</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Badlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Eroded Badlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Wooded Badlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>The End</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>Small End Islands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>End Midlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>End Highlands</str>
-                                </equal>
-                                <equal>
-                                    <var>biome</var>
-                                    <str>End Barrens</str>
-                                </equal>
-                            </or>
-                        </not>
+                        <equal>
+                            <var>biomeprecipitation</var>
+                            <str>true</str>
+                        </equal>
                     </and>
                     <concat>
                         <icon>

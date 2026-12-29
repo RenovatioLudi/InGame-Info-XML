@@ -43,6 +43,9 @@ final class WorldTags {
         });
         add("biome", () -> Compat.englishBiome(biomeId()));
         add("biomeid", () -> String.valueOf(Compat.biomeNumber(Tag.level, biome().value())));
+        // As GTNH asks both: the biome can have rain at all, and some rainfall.
+        add("biomeprecipitation",
+                () -> String.valueOf(precipitates() && Compat.downfall(Tag.level, biome().value()) > 0));
         add("daytime", () -> {
             Tag.level.updateSkyBrightness();
             return String.valueOf(Tag.level.getSkyDarken() < 4);

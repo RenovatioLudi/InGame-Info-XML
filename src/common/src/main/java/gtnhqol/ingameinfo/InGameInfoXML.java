@@ -4,7 +4,9 @@ import com.mojang.logging.LogUtils;
 import gtnhqol.ingameinfo.hud.Hud;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.client.KeyMapping;
@@ -44,6 +46,24 @@ public final class InGameInfoXML {
     public static void init(Path configDir) {
         Config.init(existing(configDir, MODID + ".cfg"));
         Hud.init(existing(configDir, MODID));
+        moveTemplate(configDir);
+    }
+
+    /**
+     * As GTNH does at start: a template lying in config/ itself under the configured name is moved into the folder,
+     * over the one there.
+     */
+    private static void moveTemplate(Path configDir) {
+        String name = Config.FILENAME.get();
+        if (!name.matches("[^/\\\\]+\\.(xml|json|txt)")) return;
+        try {
+            Path source = configDir.resolve(name);
+            if (Files.isRegularFile(source)) {
+                Files.move(source, Hud.directory().resolve(name), StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException | InvalidPathException e) {
+            LOGGER.error("Could not move {} into the template folder", name, e);
+        }
     }
 
     /**

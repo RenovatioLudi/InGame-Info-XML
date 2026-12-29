@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -31,7 +33,12 @@ final class MouseOverTags {
         });
         add("mouseoveruniquename", () -> {
             Entity entity = entity();
-            if (entity != null) return String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+            if (entity != null) {
+                String name = String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+                // 1.7.10 had no registry name for a player or for a part of the dragon, so GTNH shows nothing.
+                boolean part = name.equals("minecraft:ender_dragon") && !(entity instanceof LivingEntity);
+                return entity instanceof Player || part ? "" : name;
+            }
             BlockPos pos = block();
             return pos == null ? "" : String.valueOf(BuiltInRegistries.BLOCK.getKey(state(pos).getBlock()));
         });

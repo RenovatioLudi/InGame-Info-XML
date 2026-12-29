@@ -2,7 +2,7 @@
 
 [![CurseForge downloads](https://cf.way2muchnoise.eu/1896245.svg)](https://www.curseforge.com/minecraft/mc-mods/ingame-info-xml-modern)
 
-A port of GT New Horizons' InGame Info XML (tag `2.9.8`), a text HUD built from a template file, for Minecraft 1.20.1
+A port of GT New Horizons' InGame Info XML (tag `2.9.10`), a text HUD built from a template file, for Minecraft 1.20.1
 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3 and 26.4 (NeoForge, Fabric). Not affiliated with the GTNH team.
 
 ## What it does
@@ -43,6 +43,11 @@ as they were.
 - If you put the map back in the top-left corner, the top-left text starts to the right of it, level with the top of the
   map, or at GTNH's height while a boss bar is up. Once you edit the template or change the top-left offsets, the text
   stays where you put it.
+- `{potioneffect0}` and the other potion tags numbered 0 give the first active effect, so the default HUD shows it. In
+  GTNH these tags do not exist: the default HUD leaves the first effect out and shows a stray `0` in the bottom right
+  corner.
+- An icon moves along when the text before it on its line gets longer or shorter. In GTNH it stays where it first
+  appeared, and longer text can run over it.
 
 ## Building
 `tools/build.sh all` builds every version, and `tools/build.sh 26.2` builds one. The jars to test land in `dist/dev/`.

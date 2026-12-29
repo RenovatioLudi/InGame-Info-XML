@@ -48,8 +48,21 @@ public final class Hud {
             "InGameInfo_ja_JP.xml", "InGameInfo_ko_KR.xml", "InGameInfo_pl_PL.xml", "InGameInfo_pt_BR.xml",
             "InGameInfo_ru_RU.xml", "InGameInfo_tr_TR.xml", "InGameInfo_zh_CN.xml"};
     private static final String BUILT_IN = "/assets/ingameinfoxml/templates/";
-    /** SHA-256 of layout() of InGameInfo_zh_CN.xml as 0.1.0 and 0.1.1 shipped it, naming biomes by 1.7.10's numbers. */
-    private static final String OLD_ZH_CN = "af180ebdf31a1fe6b91d9c528849812cb7a5e73ea699a3c9ba471b8e87b637cd";
+    /**
+     * SHA-256 of each template as earlier versions shipped it, carriage returns aside, for the ones that have changed
+     * since. Comments count, so a file someone has only written notes into is kept.
+     */
+    private static final Map<String, List<String>> OLD_TEMPLATES = Map.of(
+            "InGameInfo.xml", List.of(
+                    "0019d04f93128946bc964e6990e8586b74fab63ff9aa0d259b381c57ff7c55dd",
+                    "40e72c111bfb0c56857a9c31ad8aa487142e9e7c6ba620b56525cec5d0aac1ca"),
+            "InGameInfo_ja_JP.xml", List.of(
+                    "2ad6a92284b0f77f87942b7f80f59233a7097aaf939c18611daa5ed0f6828f02",
+                    "a29ae802799eff36fe7210102a3588ee90cf308487dd12766d880e4b11917e7e"),
+            "InGameInfo_zh_CN.xml", List.of(
+                    "19e54291e715e10a3fbf544c6bbd8431b687b7a569b09fbc38a061caa71164dc",
+                    "6904e99186c1e29a1f3e46998beb0de2ce2a36c8362095af350a9e98ce8c6519",
+                    "fbb7799881b9a064dd58851af5978a6890480e08c08852fb1d2ecd8a6830013b"));
 
     private static Path directory;
     @Nullable
@@ -71,7 +84,7 @@ public final class Hud {
     public static void init(Path folder) {
         directory = folder;
         if (Files.exists(folder)) {
-            updateOldTemplate(folder.resolve("InGameInfo_zh_CN.xml"));
+            OLD_TEMPLATES.keySet().forEach(name -> updateOldTemplate(folder.resolve(name)));
             return;
         }
         try {
@@ -91,8 +104,9 @@ public final class Hud {
         if (!Files.isRegularFile(file)) return;
         try (InputStream in = Hud.class.getResourceAsStream(BUILT_IN + file.getFileName())) {
             byte[] hash = MessageDigest.getInstance("SHA-256")
-                    .digest(layout(Config.read(file)).getBytes(StandardCharsets.UTF_8));
-            if (in != null && HexFormat.of().formatHex(hash).equals(OLD_ZH_CN)) {
+                    .digest(Config.read(file).replace("\r", "").getBytes(StandardCharsets.UTF_8));
+            List<String> old = OLD_TEMPLATES.get(file.getFileName().toString());
+            if (in != null && old.contains(HexFormat.of().formatHex(hash))) {
                 Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException | NoSuchAlgorithmException e) {
