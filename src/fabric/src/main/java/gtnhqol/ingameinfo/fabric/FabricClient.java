@@ -74,12 +74,12 @@ public final class FabricClient implements ClientModInitializer {
                 (packet, context) -> Tag.receiveExhaustion(packet.level()));
         //#endif
 
-        // Under the chat and the player list; up to 1.21.1 a mixin does it (see ChatMixin).
+        // Under the scoreboard, action bar, titles, chat and player list; up to 1.21.1 a mixin does it (see HudOrderMixin).
         //#if 26.1.2 26.2 26.3
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD,
                 Identifier.fromNamespaceAndPath(InGameInfoXML.MODID, "hud"), (graphics, delta) -> Hud.render(graphics));
         //#elif >=26.4
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD,
                 Identifier.fromNamespaceAndPath(InGameInfoXML.MODID, "hud"), graphics -> Hud.render(graphics));
         //#endif
     }

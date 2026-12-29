@@ -106,9 +106,9 @@ public final class ForgeEntry {
             InGameInfoXML.toggle = new KeyMapping(InGameInfoXML.KEY_TOGGLE, KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), InGameInfoXML.CATEGORY);
             modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(InGameInfoXML.toggle));
-            // Under the chat and the player list, as GTNH draws it.
+            // Under the action bar, titles, scoreboard, chat and player list, as GTNH draws it.
             modBus.addListener((RegisterGuiOverlaysEvent event) -> event.registerBelow(
-                    VanillaGuiOverlay.CHAT_PANEL.id(), "hud",
+                    VanillaGuiOverlay.RECORD_OVERLAY.id(), "hud",
                     (gui, graphics, partialTick, width, height) -> Hud.render(graphics)));
 
             seed.addListener((NetworkEvent.ServerCustomPayloadEvent event) -> {

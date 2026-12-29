@@ -20,8 +20,8 @@ public final class Draw {
 
     //#if <=1.21.1
     /**
-     * Items are drawn with depth, lifted toward the viewer, and the chat box drawn after the HUD is tested against
-     * that depth: forget it, so the chat covers the HUD as 1.7.10's does.
+     * The HUD leaves depth behind (items lifted toward the viewer, letters a little over their shadows), and what is
+     * drawn after it is tested against that: forget it, so the scoreboard and the chat cover the HUD as 1.7.10's do.
      */
     static void forgetDepth(GuiGraphics graphics) {
         graphics.flush();

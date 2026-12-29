@@ -361,18 +361,16 @@ public final class Hud {
         if (!shows(mc)) return;
         float scale = Config.hudScale();
         HudText.startFrame();
-        boolean items = false;
         for (Alignment alignment : Alignment.values()) {
             for (Line line : LINES.getOrDefault(alignment, List.of())) {
                 if (line.active) HudText.draw(graphics, line.text, line.x, line.y, scale);
                 for (Icon icon : line.shown) {
                     Draw.icon(graphics, icon, line.x + icon.x, line.y, scale);
-                    items |= icon instanceof Icon.Item;
                 }
             }
         }
         //#if <=1.21.1
-        if (items) Draw.forgetDepth(graphics);
+        Draw.forgetDepth(graphics);
         //#endif
     }
 

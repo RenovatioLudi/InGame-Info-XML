@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+- The scoreboard, the action bar and titles now draw over the text where they meet it, as GTNH draws its scoreboard
+  and action bar.
+
 ## 0.1.2
 - Fixed a crash at startup on NeoForge 26.4.0.6-beta and newer, which renamed NeoForge's HUD classes. The 26.4
   NeoForge jar now works on builds from both before and after the rename.

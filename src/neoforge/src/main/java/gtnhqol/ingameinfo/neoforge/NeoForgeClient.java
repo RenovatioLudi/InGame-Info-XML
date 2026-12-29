@@ -63,13 +63,14 @@ public final class NeoForgeClient {
         });
         //#endif
 
-        // Under the chat and the player list, as GTNH draws it. From 26.4, mixin/ChatMixin does this.
+        // Under the scoreboard, action bar, titles, chat and player list, as GTNH draws it. From 26.4,
+        // mixin/HudOrderMixin does this.
         //#if 1.21.1
-        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.CHAT,
+        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.SCOREBOARD_SIDEBAR,
                 ResourceLocation.fromNamespaceAndPath(InGameInfoXML.MODID, "hud"),
                 (graphics, delta) -> Hud.render(graphics)));
         //#elif <=26.3
-        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.CHAT,
+        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.SCOREBOARD_SIDEBAR,
                 Identifier.fromNamespaceAndPath(InGameInfoXML.MODID, "hud"),
                 (graphics, delta) -> Hud.render(graphics)));
         //#endif
