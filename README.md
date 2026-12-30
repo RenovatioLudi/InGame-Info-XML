@@ -2,13 +2,13 @@
 
 [![CurseForge downloads](https://cf.way2muchnoise.eu/1896245.svg)](https://www.curseforge.com/minecraft/mc-mods/ingame-info-xml-modern)
 
-A port of GT New Horizons' InGame Info XML (tag `2.9.10`), a text HUD built from a template file, for Minecraft 1.20.1
+A port of InGame Info XML (tag `2.9.10`), a text HUD built from a template file, for Minecraft 1.20.1
 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3 and 26.4 (NeoForge, Fabric). Not affiliated with the GTNH team.
 
 ## What it does
 A file in `config/ingameinfoxml/` describes the HUD, written in XML, JSON or the mod's text syntax. Its lines can sit at
 nine places on the screen and can show plain text, tags such as `{x}`, `{biome}` or `{seed}`, maths, conditions and item
-icons. On first start the folder gets the GTNH pack's templates, adapted to modern items and biomes, in eleven languages.
+icons. On first start the folder gets the original 1.7.10 templates, adapted to modern items and biomes, in eleven languages.
 
 ## Using it
 - Commands: `/igi reload`, `load <file>`, `save <file>`, `enable`, `disable`, `taglist` and `config`.
@@ -26,27 +26,27 @@ first start. The mod reads them while there is nothing under the lowercase names
 as they were.
 
 - Old item names with damage values, such as `minecraft:skull` with 4, become the items they turned into.
-- The modded icons in GTNH's own templates become the vanilla ones the templates shipped here use.
+- The modded icons in the original templates become the vanilla ones the templates shipped here use.
 - Some biomes have new names since 1.7.10, so a condition that compares `{biome}` with an old name needs the new one.
-- GTNH's Chinese template picks biome names by 1.7.10's biome numbers, so its biome line is wrong here. Put the mod's
+- The original Chinese template picks biome names by 1.7.10's biome numbers, so its biome line is wrong here. Put the mod's
   own `InGameInfo_zh_CN.xml` (in the jar under `assets/ingameinfoxml/templates/`) over your copy.
 
-## Differences from GTNH
+## Differences from the 1.7.10 InGame Info XML
 - There are no tags for Thaumcraft, Blood Magic, Simply Jetpacks, TerraFirmaCraft or GregTech.
 - Items no longer have metadata. An old item name still uses it to pick the item; on a current name an icon ignores it.
   The numeric id tags give the current registry's numbers.
 - The font is each version's own. A few punctuation marks differ in width from 1.7.10's.
 - Screen backgrounds and buttons use each version's own art.
-- With Xaero's Minimap installed, InGame Info moves the map to the top right the first time, where GTNH has its map. It
+- With Xaero's Minimap installed, InGame Info moves the map to the top right the first time, where the 1.7.10 setup has its map. It
   does this only if the map and the top-left text are still where they started and the template is one that comes with
   the mod, and never a second time.
 - If you put the map back in the top-left corner, the top-left text starts to the right of it, level with the top of the
-  map, or at GTNH's height while a boss bar is up. Once you edit the template or change the top-left offsets, the text
+  map, or at the original's height while a boss bar is up. Once you edit the template or change the top-left offsets, the text
   stays where you put it.
 - `{potioneffect0}` and the other potion tags numbered 0 give the first active effect, so the default HUD shows it. In
-  GTNH these tags do not exist: the default HUD leaves the first effect out and shows a stray `0` in the bottom right
+  the original these tags do not exist: the default HUD leaves the first effect out and shows a stray `0` in the bottom right
   corner.
-- An icon moves along when the text before it on its line gets longer or shorter. In GTNH it stays where it first
+- An icon moves along when the text before it on its line gets longer or shorter. In the original it stays where it first
   appeared, and longer text can run over it.
 
 ## Building
